@@ -24,7 +24,7 @@
 
 ## 发布索引
 
-[manifest.xml](manifest.xml) 由 CI 定时（每天 UTC 03:00）聚合三个仓库的最新 Release 生成，包含产品版本、资产名、下载地址、大小与 SHA-256（来自各仓库 Release 的 `SHA256SUMS.txt`）。一键安装脚本读取该文件选择对应平台的资产。
+[manifest.xml](manifest.xml) 记录各产品的发布版本、资产名、下载地址、大小与 SHA-256，供一键安装脚本选择对应平台的资产。
 
 索引结构：
 
