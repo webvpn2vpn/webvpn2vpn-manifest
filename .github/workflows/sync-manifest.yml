@@ -1,0 +1,46 @@
+name: Sync manifest
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [release-published]
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build manifest.xml from latest releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTPUT: manifest.xml
+          REPOS: >-
+            [
+              {"id":"server","repo":"webvpn2vpn-server"},
+              {"id":"android","repo":"webvpn2vpn-hnust-android"},
+              {"id":"desktop","repo":"webvpn2vpn-hnust-desktop"}
+            ]
+        run: python build_manifest.py
+      - name: Validate XML
+        run: python -c "import xml.etree.ElementTree as ET; r=ET.parse('manifest.xml').getroot(); print('products:', [p.get('id') for p in r.findall('product')])"
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.xml
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "chore: sync manifest.xml from releases"
+            git push
+          fi
